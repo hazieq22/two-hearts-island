@@ -10,6 +10,8 @@ const FILES = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/index.html': ['index.html', 'text/html; charset=utf-8'],
   '/room.js': ['room.js', 'text/javascript; charset=utf-8'],
+  '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json'],
+  '/icon.png': ['icon.png', 'image/png'],
 };
 for (const f of Object.values(FILES)) f[2] = fs.readFileSync(path.join(__dirname, 'public', f[0]));
 

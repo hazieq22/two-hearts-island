@@ -1,0 +1,10 @@
+{
+  "name": "Two Hearts Island",
+  "short_name": "Two Hearts",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1b2f5c",
+  "theme_color": "#1b2f5c",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
+}
