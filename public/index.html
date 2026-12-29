@@ -84,6 +84,10 @@ h1{font-size:28px;margin:0}#lobby p,#end p{margin:2px 0;font-size:16px;line-heig
 #set{position:fixed;inset:0;z-index:8;display:grid;place-items:center;overflow:auto;padding:8px;background:rgba(20,16,40,.6)}#set .card{width:min(440px,100%);padding:14px 20px;text-align:center}#set h2{margin:0 0 6px;font-size:26px;line-height:1;color:#b93a58}#set .ln{display:flex;align-items:center;gap:12px;min-height:46px;text-align:left}#set .ln>:first-child{width:112px;white-space:nowrap;flex:none}#set #vol{flex:1;width:auto;height:44px;padding:0;border:0;background:none;accent-color:#b93a58}#vo{width:52px;text-align:right}#sc{flex:1;font-size:24px;letter-spacing:3px;color:#1d6a70}#set p{margin:4px 0;font-size:15px;line-height:1.25}#sn:empty{display:none}
 #cd{font-size:64px!important;-webkit-text-stroke-width:8px;align-items:start;padding-top:70px}
 @media (orientation:landscape) and (max-height:480px){#top{max-width:calc(100% - 120px)}#cd{font-size:46px!important;padding-top:52px}#set .card{padding:8px 16px}#set .ln{min-height:42px}#set h2{font-size:22px;margin:0}.nm{font-size:13px}#lobby #menu{padding-top:0}#toast{top:46px}}
+html.ios{height:calc(100vh + 600px);overflow:hidden auto}html.ios,html.ios body{overscroll-behavior:auto}html.swipe,html.swipe *{touch-action:pan-y!important}
+#swipe{position:fixed;inset:0;z-index:9;background:rgba(20,26,60,.94);color:#fff;display:grid;grid-template-columns:auto minmax(0,340px);place-content:center;align-items:center;gap:26px;padding:12px 60px;font-size:17px;line-height:1.3}
+#swipe b{display:block;font-size:26px;line-height:1.1;color:var(--gold)}#swipe p{margin:6px 0}#swipe .go{color:var(--ink);min-height:40px}
+#swipe i{width:54px;height:96px;border:5px solid #fff;border-radius:12px;position:relative}#swipe i::after{content:"";position:absolute;left:12px;bottom:10px;width:20px;height:20px;border-radius:50%;background:var(--gold);animation:sw 1.2s infinite}@keyframes sw{to{transform:translateY(-52px);opacity:.1}}
 </style></head><body>
 <canvas id="c" role="img" aria-label="Two characters on a small boat at sea at night"></canvas>
 <div id="flash"></div>
@@ -98,8 +102,9 @@ h1{font-size:28px;margin:0}#lobby p,#end p{margin:2px 0;font-size:16px;line-heig
 <div class="ln"><label for="vol">Volume</label><input type="range" id="vol" min="0" max="100" step="5"><output id="vo"></output></div>
 <div class="ln"><span>Room code</span><strong id="sc"></strong><button class="go b" id="scp">Copy link</button></div>
 <div class="ln" id="fsl" hidden><span>Screen</span><button class="go c" id="fs">Full screen</button></div>
-<p id="tip" hidden>On iPhone, hide the browser bar: tap Share in Safari, choose Add to Home Screen, then open the game from its icon.</p>
+<p id="tip" hidden>On iPhone, to hide the browser bar every time: tap Share, choose Add to Home Screen, then open the game from its icon. Join with the room code there.</p>
 <p id="sn" aria-live="polite"></p><button class="go" id="sx">Back to game</button></div></div>
+<div id="swipe" hidden><i></i><div><b>Swipe up</b><p>Slide your finger up the screen to hide the browser bar.</p><p>To hide it every time: tap Share, then Add to Home Screen, and open the game from its icon.</p><button class="go" id="swx">Play with the bar</button></div></div>
 <div id="turn"><i></i><p>Turn your phone sideways to play</p><button class="go" id="tskip">Play upright anyway</button></div>
 <div id="hud" hidden>
 <div id="top" class="card"><div id="ln"><span id="obj"></span><strong id="tm" hidden></strong><span id="hp" aria-label="Teamwork hearts"></span></div><div id="pb" hidden><i></i></div></div>
@@ -138,6 +143,7 @@ function kid(H,S,hair,cat){const F={};for(const d of['D','U','L'])for(const s of
  },OUT);return F}
 const CH=[kid(['#d3c4dc','#f4ebf6','#ffffff'],['#c9506c','#ee7a8c','#ffb0ac'],'#b0683c',0),kid(['#4a4a78','#6c70a4','#989ed0'],['#3a78a8','#54a8d0','#9adcf0'],'#3c3450',1)];
 
+const ios=/iPhone|iPod/.test(navigator.userAgent)&&!navigator.standalone;if(ios)document.documentElement.classList.add('ios');
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 // ---- pictures
 const hull=bake(280,150,({p})=>{const h=x=>x<14?52*Math.sqrt(1-((14-x)/22)**2):x<198?52:52*Math.sqrt(Math.max(0,1-((x-198)/64)**2));
@@ -358,7 +364,7 @@ let bT=0;function bot(dt){const s=S.st,o=mate,r=1;bT-=dt;o.dir='';if(s===34){if(
 // ---- drawing
 let W=240,H=160,sc=2,camX=0,camY=0;
 let VW=innerWidth,VH=innerHeight;
-function size(){const q=window.visualViewport,ok=q&&Math.abs(q.scale-1)<.02,B=document.body.style;VW=Math.round(ok?q.width:innerWidth);VH=Math.round(ok?q.height:innerHeight);if(!/INPUT/.test(document.activeElement?.tagName||'')){B.width=VW+'px';B.height=VH+'px';B.top=(ok?Math.round(q.offsetTop):0)+'px';if(scrollX||scrollY)scrollTo(0,0)}const w=VW,h=VH;sc=Math.max(Math.min(w,h)/(h<480&&w>h?172:160),w/416,h/272);W=Math.ceil(w/sc);H=Math.ceil(h/sc);cv.width=W;cv.height=H;g.imageSmoothingEnabled=false}addEventListener('resize',size);window.visualViewport?.addEventListener('resize',size);window.visualViewport?.addEventListener('scroll',size);addEventListener('orientationchange',()=>{setTimeout(size,120);setTimeout(size,500)});size();
+function size(){const q=window.visualViewport,ok=q&&Math.abs(q.scale-1)<.02,B=document.body.style;VW=Math.round(ok?q.width:innerWidth);VH=Math.round(ok?q.height:innerHeight);if(!/INPUT/.test(document.activeElement?.tagName||'')){B.width=VW+'px';B.height=VH+'px';B.top=(ok?Math.round(q.offsetTop):0)+'px';if(!ios&&(scrollX||scrollY))scrollTo(0,0)}const w=VW,h=VH;sc=Math.max(Math.min(w,h)/(h<480&&w>h?172:160),w/416,h/272);W=Math.ceil(w/sc);H=Math.ceil(h/sc);cv.width=W;cv.height=H;g.imageSmoothingEnabled=false}addEventListener('resize',size);window.visualViewport?.addEventListener('resize',size);window.visualViewport?.addEventListener('scroll',size);addEventListener('orientationchange',()=>{setTimeout(size,120);setTimeout(size,500)});size();
 const scr=(x,y)=>[(x-camX)*sc,(y-camY)*sc];
 function put(el,x,y){el.hidden=false;const[a,b]=scr(x,y),w=el.offsetWidth/2+6;el.style.left=Math.max(w,Math.min(VW-w,a))+'px';const q=$('top'),m=q.hidden?6:q.offsetTop+q.offsetHeight+4;el.style.top=Math.max((q.hidden?6:m-6)+el.offsetHeight,Math.min(VH-6,b))+'px'}
 let emS=[{n:0,t:0},{n:0,t:0}],trS=TR.map(()=>0),trT=TR.map(()=>0);
@@ -432,6 +438,14 @@ let prev=0;function loop(n){const dt=Math.min(.05,(n-prev)/1000||0);prev=n;t+=dt
   const f=$('far'),tx=S.st===23?[RV.px+8,RV.py,'Riko']:[VP.px+8,VP.py,name(1-role)],[a,b]=scr(tx[0],tx[1]);if(fr&&S.st!==13&&(a<0||a>VW||b<0||b>VH)){f.textContent=(a<0?'\u2190 ':a>VW?'\u2192 ':b<0?'\u2191 ':'\u2193 ')+tx[2];put(f,tx[0],tx[1]);const y=parseFloat(f.style.top);f.style.top=Math.min(y,VH-10)+'px'}else f.hidden=true}
  draw();requestAnimationFrame(loop)}
 const p28=()=>p0();let mateS=null;
+// ---- iPhone: one swipe scrolls the page, which makes the browser hide its bar
+if(ios){let off=false,typed=0,seen0=0;const el=$('swipe'),show=v=>{if(el.hidden===!v)return;el.hidden=!v;document.documentElement.classList.toggle('swipe',v);if(v){seen0=0;scrollTo(0,0)}};
+ const check=()=>{if(/INPUT/.test(document.activeElement?.tagName||'')){typed=performance.now();return show(false)}
+  const land=innerWidth>innerHeight,barred=innerHeight<Math.min(screen.width,screen.height)*.9;
+  if(!land||!barred||off||performance.now()-typed<900||(on&&S.tm>0))return show(false);
+  if(!el.hidden&&scrollY>80){seen0=seen0||performance.now();if(performance.now()-seen0>1500){off=true;return show(false)}}
+  show(true)};
+ setInterval(check,250);$('swx').onclick=()=>{off=true;show(false)};addEventListener('orientationchange',()=>{off=false})}
 // ---- controls
 for(const e of['gesturestart','gesturechange','dblclick'])document.addEventListener(e,v=>v.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1&&e.cancelable&&!e.target.closest('#vol'))e.preventDefault()},{passive:false});
