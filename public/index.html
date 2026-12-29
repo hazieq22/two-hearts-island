@@ -101,6 +101,8 @@ html.ios{height:calc(100vh + 600px);overflow:hidden auto}html.ios,html.ios body{
 #menu canvas{position:static;width:40px;height:56px;margin:-4px 0 -2px;display:block}.pg{display:flex;align-items:center;gap:6px;padding:2px 14px 2px 8px}.pg[aria-pressed=true]{background:#d8f6a0;box-shadow:0 0 0 3px var(--rose)}
 #mk,#jn,#solo{padding-inline:12px}
 @media (orientation:landscape) and (max-height:480px){#lobby .card{width:min(600px,100%)}.go.pg{height:58px}#menu .row{align-items:center}}@media (orientation:landscape) and (max-height:290px){.go.pg{height:48px}#menu canvas{width:30px;height:42px;margin:0}}
+#gear,#fs2{left:auto;right:calc(8px + env(safe-area-inset-right))}#fs2{position:fixed;right:calc(56px + env(safe-area-inset-right));top:calc(6px + env(safe-area-inset-top));z-index:3;width:40px;height:40px;min-height:0;padding:0;display:grid;place-items:center;opacity:.95;background:var(--gold)}#fs2 svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media (orientation:landscape) and (max-height:480px){#top{max-width:calc(100% - 216px)}}
 </style></head><body>
 <canvas id="c" role="img" aria-label="Two characters on a small boat at sea at night"></canvas>
 <div id="flash"></div>
@@ -111,6 +113,7 @@ html.ios{height:calc(100vh + 600px);overflow:hidden auto}html.ios,html.ios body{
 <div id="wait" hidden><p>Your room code</p><div id="big"></div><p>Your partner opens this same page on their phone, types the code and taps Join room.</p><div class="row"><button class="go b" id="inv">Copy invite link</button><button class="go c" id="back">Back</button></div></div>
 <p id="note" aria-live="polite"></p></div></div>
 <button class="go c" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg></button>
+<button class="go c" id="fs2" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
 <div id="set" hidden role="dialog" aria-label="Settings"><div class="card"><h2>Settings</h2>
 <div class="ln"><label for="vol">Volume</label><input type="range" id="vol" min="0" max="100" step="5"><output id="vo"></output></div>
 <div class="ln"><span>Room code</span><strong id="sc"></strong><button class="go b" id="scp">Copy link</button></div>
@@ -350,7 +353,7 @@ function send(a,i){if(role===0||solo)apply(role,a,i);else{me.n++;me.q=[...me.q.f
 let last='';function pub(){if(!rm)return;const o={...me};if(role===0){const{rg,nx,hl,ta,...z}=S;z.tm=Math.round(S.tm*10)/10;z.pg=Math.round(S.pg*50)/50;z.dr=Math.round(S.dr*50)/50;z.wa=Math.round(S.wa);z.tt=Math.round(S.tt*10)/10;z.cd=Math.round(S.cd*10)/10;z.ln=Math.round(S.ln*50)/50;z.gr=S.gr.map(v=>Math.round(v*50)/50);o.S=z}const j=JSON.stringify(o);if(j===last)return;last=j;rm.presence(o).catch(()=>{last=''})}
 // ---- both players: follow the stage
 let seen=0,seenK=0,seenB=0,seenN=0,tick=0;
-function sync(){if(S.st!==seen||S.k!==seenK){seen=S.st;seenK=S.k;stT=0;line=0;held.length=0;A=false;me.hold=-1;const p=S.st===21?null:POS[S.st];if(p){const i=S.st===20||S.st===28?(p0()===role?0:1):role;me.x=p[i][0];me.y=p[i][1];me.d=S.st===20||S.st===32?(i?'L':'R'):S.st===31?'D':me.d;VM.px=me.x*16;VM.py=me.y*16;if(solo){mate.x=p[1-i][0];mate.y=p[1-i][1];mate.d=S.st===20||S.st===32?(i?'R':'L'):S.st===31?'D':mate.d;VP=view(mate)}}
+function sync(){if(S.st!==seen||S.k!==seenK){seen=S.st;seenK=S.k;stT=0;line=0;held.length=0;A=false;me.hold=-1;const p=S.st===21?null:POS[S.st];if(p){const i=S.st===20||S.st===28?(p0()===role?0:1):role;me.x=p[i][0];me.y=p[i][1];me.d=S.st===20||S.st===32?(i?'L':'R'):S.st===31?'D':me.d;VM.px=me.x*16;VM.py=me.y*16;if(S.st===28){VP.px=p[1-i][0]*16;VP.py=p[1-i][1]*16}if(solo){mate.x=p[1-i][0];mate.y=p[1-i][1];mate.d=S.st===20||S.st===32?(i?'R':'L'):S.st===31?'D':mate.d;VP=view(mate)}}
   if(S.st===23){RV.px=S.rk[0]*16;RV.py=S.rk[1]*16}$('emo').hidden=true;if(SCN[S.st]){$('title').textContent=SCN[S.st];$('title').hidden=false;ttT=2.6}else $('title').hidden=true;$('end').hidden=S.st!==33;if(S.st===33){const m=S.ms;$('res').textContent=(m===0?'Perfect teamwork! Not one heart lost in the final run.':m<3?'Great teamwork! You two make a strong pair.':m<6?'You made it! A bumpy ride, but you held on.':'You survived by a thread, but you survived together.')+(S.rt?' It took '+(S.rt+1)+' tries.':' On your first try!')}$('fail').hidden=true;if(S.st===34){$('why').textContent=WHY[S.fs]||'';beep(220,1.2,'sawtooth',.1,45);setTimeout(()=>beep(110,1.4,'sawtooth',.1,30),500);buzz([200,80,400]);shake=1.2;$('toast').hidden=true}$('choice').hidden=true;dialog()}
  if(S.kn[0]!==seenN){if(S.kn[0]>seenN){const q=S.kn.slice(1);me.x=q[role*2];me.y=q[role*2+1];if(solo){mate.x=q[2];mate.y=q[3]}}seenN=S.kn[0]}
  if(S.bn[0]!==seenB){if(S.bn[0]>seenB&&S.bn[1]){const b=$('toast');b.textContent=S.bn[1];b.className='card'+(S.bn[2]?' bad':'');b.hidden=false;toT=2.8;if(S.bn[2]){shake=.6;beep(120,.5,'sawtooth',.09,40);buzz(200)}else beep(520,.18,'square',.05,900)}seenB=S.bn[0]}}
@@ -382,7 +385,7 @@ function press(b){wake();if(lines(S.st)){if(!$('dlg').hidden)next();return}if(b=
  if(T.a==='nail'){const v=(Math.sin(ph)+1)/2,ok=Math.abs(v-.5)<WZ[wi()]&&Math.abs(S.ln)<=.5?1:0;beep(ok?420:140,.1);return send('nail',ok)}
  beep(T.a==='chop'?180:T.a==='bail'?300:600,.1,'square',.06,T.a==='chop'?80:undefined);send(T.a,T.i)}
 function step(o,v,d){const[a,b]=DIR[d];o.d=d;if(!solid(o.x+a,o.y+b)){o.x+=a;o.y+=b;v.n++}}
-function glide(o,v,dt,sp=64){const dx=o.x*16-v.px,dy=o.y*16-v.py,q=Math.hypot(dx,dy),s=Math.min(q,dt*(q>40?260:sp));v.mv=q>.01;if(q>100){v.px=o.x*16;v.py=o.y*16}else if(q>0){v.px+=dx/q*s;v.py+=dy/q*s}return q<=s+.01}
+function glide(o,v,dt,sp=64){const dx=o.x*16-v.px,dy=o.y*16-v.py,q=Math.hypot(dx,dy),s=Math.min(q,dt*Math.min(260,sp*(1+Math.max(0,q-17)/18)));v.mv=q>.01;if(q>100){v.px=o.x*16;v.py=o.y*16}else if(q>0){v.px+=dx/q*s;v.py+=dy/q*s}return q<=s+.01}
 // ---- computer partner
 let bT=0;function bot(dt){const s=S.st,o=mate,r=1;bT-=dt;o.dir='';if(s===34){if(stT>3&&!S.ry[1])apply(1,'retry');return}if(S.cd>0){o.hold=-1;return}if(lines(s)){if(me.ack===s&&me.ak===S.k&&bT<0){o.ack=s;o.ak=S.k}o.hold=-1;return}
  const to=f=>{if(f(o.x,o.y))return true;const Q=[[o.x,o.y]],P=new Map([[kk(o.x,o.y),null]]);for(let i=0;i<Q.length&&i<900;i++){const c=Q[i];if(i&&f(...c)){let k=c;while(P.get(kk(...k)).f&&(P.get(kk(...k)).f[0]!==o.x||P.get(kk(...k)).f[1]!==o.y))k=P.get(kk(...k)).f;step(o,VP,P.get(kk(...k)).d);return false}for(const d in DIR){const n=[c[0]+DIR[d][0],c[1]+DIR[d][1]];if(!P.has(kk(...n))&&!solid(...n)){P.set(kk(...n),{f:c,d});Q.push(n)}}}return false};
@@ -467,10 +470,11 @@ let prev=0;function loop(n){const dt=Math.min(.05,(n-prev)/1000||0);prev=n;t+=dt
   if(role===1&&!solo&&mateS){S=mateS;mateS=null}S.lt=Math.max(2,3.2-S.ht*.12);sync();
   const T=free?target():null;A=A&&!lines(s)&&s!==10&&s<33;let h=A&&T&&T.hold!==undefined&&T.b==='A'?T.hold:-1;if((s===32||s===30)&&h>=0&&(S.gr[role]<=.02))h=-1;if(S.ok&&h===5){A=false;h=-1}if(h!==me.hold){me.hold=h;pub()}
   const D=(s===28||s===32)&&held.length?held[held.length-1]:'';if(D!==me.dir){me.dir=D;pub()}
-  if(s===28){if(solo)bot(dt);const i=p28();me.x=S.lg[0]+(role===i?0:3);me.y=S.lg[1];me.d=role===i?'R':'L';if(solo){mate.x=S.lg[0]+(role===i?3:0);mate.y=S.lg[1];mate.d=role===i?'L':'R'}glide(me,VM,dt,60);glide(mate,VP,dt,60)}
+  if(s===28){if(solo)bot(dt);const i=p28();me.x=S.lg[0]+(role===i?0:3);me.y=S.lg[1];me.d=role===i?'R':'L';mate.x=S.lg[0]+(role===i?3:0);mate.y=S.lg[1];mate.d=role===i?'L':'R';glide(me,VM,dt,60);const L=role===i?48:-48;VP.px=VM.px+L;VP.py=VM.py;VP.mv=VM.mv;VP.n=VM.n=S.lg[0]+S.lg[1]}
   else{if(glide(me,VM,dt)&&free&&!lock&&held.length&&me.hold<0){step(me,VM,held[held.length-1]);VM.mv=1;pub()}if(solo)bot(dt);glide(mate,VP,dt)}
   if(s===30&&S.dj){const k=S.nw*100+S.dn*2+S.tn;if(k!==turnK){turnK=k;if(S.tn===role){beep(880,.14);buzz(70)}else beep(440,.07)}}if(s===23&&S.pg>rkP+.12){beep(420+S.pg*500,.08);buzz(25);rkP=S.pg}if(S.pg<rkP)rkP=S.pg;if(s===23)glide({x:S.rk[0],y:S.rk[1]},RV,dt,84);
-  if(role===0){for(const e of mate.q||[])if(!solo&&Array.isArray(e)&&e[0]>S.sq){S.sq=e[0];apply(1,String(e[1]),e[2])}if(!lost&&!(solo&&setOpen)){if(S.cd>0)S.cd=Math.max(0,S.cd-dt);else rules(dt);if(S.die&&S.st!==34)lose()}sync();if((ping-=dt)<0){ping=.1;pub()}}
+  if(role===0){for(const e of mate.q||[])if(!solo&&Array.isArray(e)&&e[0]>S.sq){S.sq=e[0];apply(1,String(e[1]),e[2])}if(!lost&&!(solo&&setOpen)){if(S.cd>0)S.cd=Math.max(0,S.cd-dt);else rules(dt);if(S.die&&S.st!==34)lose()}sync()}
+  if((ping-=dt)<0){ping=.1;pub()}
   const o=OBJ[S.st];$('top').hidden=!o;if(o)$('obj').textContent=lost?name(1-role)+' lost connection. Waiting...':o();
   const tm=S.tm,tb=$('tm');tb.hidden=!(tm>0&&o);tb.textContent=Math.ceil(tm);tb.className=tm<=6?'hot':'';if(tm>0&&tm<=6&&o&&Math.ceil(tm)!==tick){tick=Math.ceil(tm);beep(880,.07);buzz(30)}
   const pb=$('pb'),pv={4:S.pg,6:S.ba.length/8,8:S.pg,20:S.ht/10,23:S.pg,30:S.nw%2?S.dn/DN[wv()]:(S.pc[0]+S.pc[1])/(LQ[wv()]*2)}[S.st];pb.hidden=pv===undefined;if(pv!==undefined){pb.firstChild.style.width=pv*100+'%';pb.firstChild.style.background='#58c878'}$('hp').hidden=S.st===13;$('hp').textContent='\u2665'.repeat(S.hp)+'\u2661'.repeat(3-S.hp);$('hp').className=S.hp===1?'low':'';if(S.hp===1&&S.tm>0&&!(S.cd>0)&&(hbT-=dt)<0){hbT=.95;beep(62,.13,'sine',.22);setTimeout(()=>beep(52,.16,'sine',.18),170)}const cd=$('cd'),rn=S.st===21;cd.hidden=!rn;if(rn){const q=S.fd==='U'?'\u2191 RUN! \u2191':'\u2193 RUN! \u2193';if(cd.textContent!==q)cd.textContent=q}$('fail').hidden=!(S.st===34&&stT>2.4);if(S.st===34){const y=S.ry[role];$('retry').textContent=y?'Waiting for '+name(1-role)+'...':'Try this scene again'}
@@ -512,6 +516,7 @@ const root=document.documentElement,touch=matchMedia('(pointer:coarse)').matches
 async function full(){try{await (root.requestFullscreen||root.webkitRequestFullscreen).call(root,{navigationUI:'hide'});await screen.orientation?.lock?.('landscape')}catch{}}
 const canFull=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled),app=matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||navigator.standalone;
 $('fsl').hidden=!canFull;$('tip').hidden=canFull||app||!touch;$('fs').onclick=()=>{isFull()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):full();$('fs').blur()};
+const fsShow=()=>{$('fs2').hidden=!canFull||!!app||!!isFull();$('fs').textContent=isFull()?'Exit full screen':'Full screen'};for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,()=>{fsShow();setTimeout(size,150)});fsShow();$('fs2').onclick=()=>{full();$('fs2').blur()};
 let roomCode='',setOpen=false;const showVol=()=>{$('vol').value=Math.round(vol*100);$('vo').textContent=Math.round(vol*100)+'%'};showVol();
 $('vol').oninput=()=>{vol=$('vol').value/100;showVol();wake();beep(520,.08);try{localStorage.setItem('th-vol',vol)}catch{}};
 const setPanel=o=>{setOpen=o;$('set').hidden=!o;held.length=0;A=false;$('sn').textContent='';$('sc').textContent=roomCode||(solo?'Playing alone':'No room yet');$('scp').hidden=!roomCode;(o?$('sx'):$('gear')).focus({preventScroll:true});if(!o)$('gear').blur()};
@@ -544,6 +549,6 @@ $('mk').onclick=()=>{let c='';for(let i=0;i<4;i++)c+='ABCDEFGHJKLMNPQRSTUVWXYZ'[
 $('jn').onclick=async()=>{const c=$('code').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c)){note('Type the 4-letter code from your partner.');$('code').focus();return}if(rm){unsub?.();await rm.leave();rm=null}open(1,c)};
 $('inv').onclick=async()=>{const u=location.origin+'/#'+$('big').textContent;try{await navigator.clipboard.writeText(u);note('Link copied! Send it to your partner.')}catch{note('Send this link: '+u)}};if(/^#[A-Za-z]{4}$/.test(location.hash)){$('code').value=location.hash.slice(1).toUpperCase();note('Type your name, then tap Join room.')}
 $('back').onclick=async()=>{unsub?.();const q=rm;rm=null;$('wait').hidden=true;$('menu').hidden=false;note('');await q?.leave()};
-window.__g=()=>({S,me,mate,role,lost,T:on&&!lines(S.st)?target():null,ph:Math.sin(ph)});window.__s=(x,y)=>solid(x,y);
+window.__g=()=>({S,me,mate,role,lost,v:VM&&[VM.px,VM.py,VP.px,VP.py],T:on&&!lines(S.st)?target():null,ph:Math.sin(ph)});window.__s=(x,y)=>solid(x,y);
 requestAnimationFrame(loop);
 }</script></body></html>
