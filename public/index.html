@@ -240,10 +240,12 @@ const room=(()=>{const c=document.createElement('canvas');c.width=224;c.height=1
  R(OUT,83,82,58,38);R('#d9607c',84,83,56,36);R('#f2e2b8',88,87,48,28);R('#d9607c',91,90,42,22);
  R(OUT,16,112,38,30);R('#f6f3fb',17,113,36,28);R('#5b7fd6',17,122,36,19);R('#8fb0ee',17,122,36,3);R('#dfe7f3',21,115,12,6);R('#dfe7f3',37,115,12,6);R(OUT,150,12,24,20);R('#1c2850',152,14,20,16);R(OUT,161,14,2,16);R(OUT,152,21,20,2);return c})();
 const boatSolid=(x,y)=>y<6||y>11||x<5||x>((y===6||y===11)?17:(y===7||y===10)?18:19)||(x<8&&y<8)||(x===12&&y===8)||(x===5&&y>=8);
-const place_=s=>s>=40?3:s<=11?0:s===30?2:1,SZ=[[416,288],[640,416],[224,160],[640,416]];
+const vs=s=>({35:15,36:17,37:27,38:31.5})[s]||(s===40||s>=44&&s<48?31.7:s),place_=s=>(s=vs(s))>=40?3:s<=11?0:s===30?2:1,SZ=[[416,288],[640,416],[224,160],[640,416]];
 function solid(x,y){const m=place_(S.st);if(m===3)return forest(S.sk||1).wall(x,y);if(m===0)return boatSolid(x,y);if(m===2)return x<1||x>12||y<3||y>8||(x<4&&y>6)||(x===2&&y<4)||(x===11&&y===3);
- if(x<2||y<2||x>37||y>23||wall.has(kk(x,y)))return true;if(TR.some((t,i)=>S.tr[i]<3&&t[0]===x&&t[1]===y))return true;if(x>=BT[0]&&x<=BT[0]+1&&y>=BT[1]&&y<=BT[1]+1)return true;return S.st>=29&&x>=16&&x<=21&&y>=8&&y<=11}
+ {const k=RK[S.st];if(k&&k[0]===x&&k[1]===y)return true}if(S.st===47&&(x===26||x===27)&&(y===2||y===3))return false;if(x<2||y<2||x>37||y>23||wall.has(kk(x,y)))return true;if(TR.some((t,i)=>S.tr[i]<3&&t[0]===x&&t[1]===y))return true;if(x>=BT[0]&&x<=BT[0]+1&&y>=BT[1]&&y<=BT[1]+1)return true;return vs(S.st)>=29&&x>=16&&x<=21&&y>=8&&y<=11}
 // ---- story
+// calm walks between tasks: talk to each other (TALK) or to Riko (RK); the next task waits for that
+const TALK={2:1,13:1,35:1,37:1,38:1,44:1},RK={36:[19,12],46:[24,6]},CALM=s=>s>=35&&s<39||s===44||s===46||s===47,inGate=o=>(o.x===26||o.x===27)&&o.y<=3;
 const START=[[8,10],[16,9]],DEF=['Mochi','Kuro','Riko'];
 const LINES={1:[[-1,'Far out at sea, late at night...'],[0,"It's so quiet tonight."],[1,'Just you, me and the stars.']],
 3:[[1,"Promise we'll always find each other? Even if we get lost?"],[0,'I promise.'],[1,"...Wait. What's that glowing at the front of the boat?"]],
@@ -252,27 +254,28 @@ const LINES={1:[[-1,'Far out at sea, late at night...'],[0,"It's so quiet tonigh
 9:[[-1,'For one moment, everything is calm.'],[1,"Look at the stone... it's cracking!"],[0,'Take my hand!'],[1,"Don't let go!"]],
 12:[[-1,'Morning. The storm is gone. So is the boat.'],[0,'Where am I? Where are you?!'],[1,'Hello? Can you hear me?'],[-1,'Your half of the stone glows. It gets warmer when your partner is near.']],
 14:[[0,"You're okay! I thought I lost you..."],[1,'I promised I would find you.'],[-1,'The two halves light up, and the whole island shakes.'],[2,"HEY! Who's making noise on MY island? I'm Riko. Rent is 5 berries."],[2,'Also, a monster storm comes tonight. No house? No hope!'],[2,'There are two old axes around: one in the north-west, one in the tall grass in the south-east. Good luck!']],
-16:[[0,'Got them! We can cut the small trees on our own.'],[1,"We need 8 wood and 5 berries. If one of us gets tired, the other has to feed them."],[2,'Tick tock! Leave your wood lying around too long and the rain will take it.']],
+16:[[0,'Got them! We can cut the small trees on our own.'],[1,"We need 8 wood and 5 berries. If one of us gets tired, the other has to feed them."],[0,"No rush. Let's do it together."]],
 18:[[2,'Berries! Yum. Rent is paid.'],[2,'But your roof needs a strong beam. Only the big golden tree can give you that.'],[1,'We have to hit it one by one. You, me, you, me.']],
 22:[[0,"We did it! Wait, there's something carved in the stump..."],[-1,'Two names inside a heart. They are very, very old.'],[1,'Someone lived here before us?'],[2,'Hehe. Thanks for the wood! Bye!'],[0,'RIKO! Come back!']],
 24:[[2,"Okay, okay! You got me..."],[2,'*sniff* The storm broke my home too. I have nowhere to sleep.']],
 27:[[0,'The storm is close. We have to carry the beam home!'],[1,'Same direction, same time. Ready?']],
 29:[[0,'Our house! We really built it.'],[-1,'The sky turns black. The wind starts to scream.'],[1,'Get inside! Hurry!']],
 42:[[-1,'The third lamp wakes up. The whole forest takes a slow, soft breath.'],[1,'Look! Fireflies!'],[0,"They're humming... it sounds like a song."],[-1,'And somewhere very close, something very BIG is snoring.']],
+45:[[-1,'That night, neither of you can sleep.'],[0,'You saw it too, right? That little light?'],[1,'It blinked again just now. Up there, behind the trees.'],[0,"It's so dark in there..."],[1,"Then we go together, or we don't go at all."]],
 31:[[-1,'Morning. The storm is over, and the house is still standing.'],[1,'We made it. Together.'],[0,'It feels like home already.'],[-1,'Deep in the forest, a small light blinks. Once. Twice.'],[1,'...Did you see that?']]};
 const WL=()=>S.sh===1?[[0,'Take some of our wood, Riko.'],[2,"R-really? Nobody ever shared with me before. I won't forget this!"]]:[[1,"Sorry, Riko. We need all of it."],[2,'...Fine. I understand. *walks away quietly*']];
-const E40=()=>[[-1,'That night, the light in the forest blinks again.'],[1,'It wants us to follow it.'],[0,"It's so dark in there..."],[2,S.sh===1?'Take my lantern, friends. You shared with me. Now I share with you.':'Fine. One old lantern. But I am watching you two!'],[-1,'One of you carries the light, and sees the thorns. The other sees glowing footprints that show the way.'],[-1,'Talk to each other. And never leave the light.']];
+const E40=()=>[[2,'Psst! Over here. You saw the light too, huh?'],[2,S.sh===1?'Take my lantern, friends. You shared with me. Now I share with you.':'Fine. One old lantern. But I am watching you two!'],[-1,'One of you carries the light, and sees the thorns. The other sees glowing footprints that show the way.'],[-1,'Talk to each other. And never leave the light.']];
 const lines=s=>s===40?E40():s===26?WL():s===9&&S.rip?[[-1,'The sail rips away. The boat spins in the dark!'],...LINES[9].slice(1)]:LINES[s];
 const WT=[32,38,44],WN=[4,5,6],WZ=[.18,.155,.13],WS=[3,3.6,4.2],WW_=[0,.5,.72],wi=()=>Math.min(2,S.wl);
 const WHY={41:'The lantern went out, and the dark closed in.',6:'The boat filled with water and sank.',8:'The sail tore away and the sea took the boat.',17:'The rain washed everything away.',20:'The golden tree beat you both.',21:'The golden tree fell on you.',23:'Riko escaped with all your wood.',28:'The beam snapped in two.',32:'The house collapsed before it was finished.',30:'The storm broke in and flooded your home.'};
-const TM={6:34,8:22,15:0,17:110,20:40,21:5,23:50,28:35,32:28,30:0,41:62};
+const TM={6:34,8:22,15:0,17:0,20:40,21:5,23:50,28:35,32:28,30:0,41:62};
 // storm night: leaks for both, then the door in turns, three times
 const LQ=[2,3,4],LT_=[19,25,32],DN=[6,8,10],DH=[.9,.75,.6],DG=[2.9,2.4,2],wv=()=>Math.min(2,S.nw>>1),atDoor=o=>Math.abs(o.x-6)+Math.abs(o.y-3)<=2;
 // 28 = carry the beam, 32 = build walls (played after 28), 33 = end card
-const ORDER=[0,1,2,3,4,5,6,7,8,9,10,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,32,29,30,31,33,40,41,42,43];
-const SCN={1:'Scene 1: The storm',12:'Scene 2: Alone',14:'Scene 3: The raccoon',16:'Scene 4: Gather wood',22:'Scene 5: The thief',27:'Scene 6: Build the house',30:'Scene 7: Storm night',31:'Scene 8: Morning',40:'Episode 2, Scene 1: Into the dark'};
+const ORDER=[0,1,2,3,4,5,6,7,8,9,10,12,13,14,15,35,16,17,36,18,19,20,21,22,23,24,25,26,37,27,28,32,38,29,30,31,33,44,45,46,40,47,41,42,43];
+const SCN={1:'Scene 1: The storm',12:'Scene 2: Alone',14:'Scene 3: The raccoon',16:'Scene 4: Gather wood',22:'Scene 5: The thief',27:'Scene 6: Build the house',30:'Scene 7: Storm night',31:'Scene 8: Morning',44:'Episode 2, Scene 1: Into the dark',41:'The dark forest'};
 const TASK={2:'Find your partner',4:'Hold the heart',6:'Bail out the water',8:'Hold the ropes',13:'Find each other',15:'Find two axes',17:'Gather wood and berries',19:'Go to the golden tree',20:'Hit one by one',23:'Catch Riko',25:'Decide together',28:'Carry the beam',32:'Build the walls',41:'Light the three lamps'};
-const POS={12:[[3,11],[36,12]],20:SP,22:[[25,12],[28,12]],28:[[24,14],[27,14]],32:[[15,11],[22,11]],29:[[18,13],[20,13]],30:[[5,5],[8,5]],31:[[18,13],[19,13]],1:START,40:[[2,22],[3,22]]};
+const POS={12:[[3,11],[36,12]],20:SP,22:[[25,12],[28,12]],28:[[24,14],[27,14]],32:[[15,11],[22,11]],29:[[18,13],[20,13]],30:[[5,5],[8,5]],31:[[18,13],[19,13]],1:START,41:[[2,22],[3,22]],44:[[13,11],[23,13]]};
 const blank=()=>({k:1,st:0,hp:3,cr:3,ms:0,rt:0,die:0,lh:[-9,-9],bo:[],ln:0,rc:0,nw:0,pc:[0,0],dl:0,sk:0,lw:0,lp:0,dk:0,tz:[],dn:0,dj:0,nr:0,fs:0,cd:0,ry:[0,0],tm:0,pg:0,ba:[],h:['',''],w:0,be:0,en:[9,9],tr:TR.map(()=>0),bu:BU.map(()=>1),ax:[1,1],ht:0,tn:0,tt:0,fd:'D',rk:[19,13],sh:-1,ch:[-1,-1],lg:[24,14],wl:0,nl:0,gr:[1,1],dr:0,wa:0,lk:[],cq:0,bn:[0,'',0],kn:[0,0,0,0,0],sq:0,f:0,rip:0,ok:0,sd:0});
 let S=blank(),stT=0,line=0,role=0,solo=false,on=false,room_=null,rm=null,t=0,lost=false,unsub=null,shake=0,ping=0;
 let me,mate,VM,VP,RV={px:0,py:0,mv:0,n:0};
@@ -294,9 +297,9 @@ function go(s){if(SCN[s]&&s!==31)S.hp=3;S.cd=TASK[s]||s===30?1.15:0;S.st=s;S.f=0
 const mine=r=>S.bo.filter(q=>q===r).length;
 const nxt=()=>S.die||go(ORDER[ORDER.indexOf(S.st)+1]);
 const adj=(o,p,d=1)=>Math.abs(o.x-p[0])+Math.abs(o.y-p[1])<=d;
-const live=s=>s<33||s===41;
+const live=s=>s<33||s===41||CALM(s);
 function apply(r,a,i){const s=S.st,o=pl(r);if(lines(s)){if(a==='next'&&i===S.dl&&++S.dl>=lines(s).length){S.dl--;nxt()}if(a==='skip'&&i===s)nxt();return}
- if(a==='go'&&(s===2||s===13))nxt();
+ if(a==='go'&&(TALK[s]||RK[s]&&adj(me,RK[s],3)&&adj(mate,RK[s],3)))nxt();
  if(a==='bucket'&&s===6)S.h[r]=S.h[r]?'':'bucket'+(i?1:0);
  if(a==='bail'&&s===6&&!S.ba.includes(i)&&PUD[i]&&mine(r)<4){S.ba=[...S.ba,i];S.bo=[...S.bo,r];if(S.ba.length>=PUD.length)nxt()}
  if(a==='axe'&&s===15&&S.ax[i]&&!S.h[r]){S.ax[i]=0;S.h[r]='axe';toast(name(r)+' found an axe!',0);if(!S.ax[0]&&!S.ax[1])nxt()}
@@ -308,14 +311,15 @@ function apply(r,a,i){const s=S.st,o=pl(r);if(lines(s)){if(a==='next'&&i===S.dl&
  if(a==='pickwood'&&s===25){S.ch[r]=i;if(S.ch[0]===S.ch[1]&&S.ch[0]>=0){S.sh=S.ch[0];if(S.sh)S.w=Math.max(0,S.w-2);nxt()}}
  if(a==='nail'&&s===32&&S.wl%2!==r&&pl(1-r).hold===5){if(i){S.nl++;if(S.nl>=WN[wi()]){S.nl=0;S.wl++;S.ln=0;S.gr=[1,1];S.tm=WT[wi()];toast(S.wl<3?'Wall '+S.wl+' is up! Swap jobs! '+(S.wl===1?'Wind is coming!':'The wind is stronger!'):'The house is finished!',0);if(S.wl>=3)nxt()}}else{S.nl=Math.max(0,S.nl-1);toast('Bad hit! A nail fell out.',0)}}
  if(s===30){if(a==='plank'){S.h=[...S.h];S.h[r]='plank'}if(a==='patch'&&S.h[r]==='plank'&&S.pc[r]<LQ[wv()]){const k=S.lk.findIndex(l=>l[0]===i[0]&&l[1]===i[1]);if(k>=0){S.lk=S.lk.filter((_,j)=>j!==k);S.h[r]='';S.pc=[...S.pc];S.pc[r]++}}}
- if(a==='again'&&(s===33||s===43))restart(0,s===43?40:1);if(a==='ep2'&&s===33)restart(0,40);if(a==='retry'&&s===34){S.ry[r]=1;if(S.ry[0]&&S.ry[1])restart(S.rt+1,sceneOf(S.fs))}}
+ if(a==='again'&&(s===33||s===43))restart(0,s===43?44:1);if(a==='ep2'&&s===33)restart(0,44);if(a==='retry'&&s===34){S.ry[r]=1;if(S.ry[0]&&S.ry[1])restart(S.rt+1,sceneOf(S.fs))}}
 function wave(){S.lk=[];S.dr=0;S.pg=0;S.dj=0;S.dn=0;S.nr=0;S.pc=[0,0];
  if(S.nw%2){S.tm=0;S.dr=.1;S.tn=Math.random()<.5?0:1;toast('THE DOOR! Both run to the door!');return}
  const n=LQ[wv()]*2;for(let i=0;i<400&&S.lk.length<n;i++){const x=1+Math.random()*12|0,y=3+Math.random()*6|0;if(!solid(x,y)&&!(x>3&&x<9&&y<5)&&!(x>9&&y<5)&&!S.lk.some(l=>Math.abs(l[0]-x)+Math.abs(l[1]-y)<2))S.lk=[...S.lk,[x,y]]}
  S.tm=LT_[wv()]+(S.sh===1?5:0)-Math.min(3,S.cq);toast('The roof is leaking! Patch '+LQ[wv()]+' each!'+(S.sh===1?' Riko helps: +5 seconds':''),0)}
 const sceneOf=q=>{let i=ORDER.indexOf(q);while(i>1&&!SCN[ORDER[i]])i--;return ORDER[i]};
+const night=()=>{S.w=8;S.ax=[0,0];S.tr=TR.map((_,i)=>i<8||i===11?3:0)};
 function restart(n,sc=1){const o=S;S=blank();S.k=o.k+1;S.sq=o.sq;S.bn=[o.bn[0],'',0];S.kn=[o.kn[0],0,0,0,0];S.rt=n;
- if(sc===40){S.sh=o.sh;S.sk=1+(Math.random()*9e5|0);S.lw=Math.random()*2|0}
+ if(sc>=40){S.sh=o.sh;night();S.sk=1+(Math.random()*9e5|0);S.lw=Math.random()*2|0}
  else if(sc>1){S.ms=o.ms;S.ba=o.ba;S.sh=o.sh;S.sd=o.sd;if(sc>=16){S.ax=[0,0];S.w=S.cr}if(sc===16)S.h=['axe','axe'];if(sc>16){S.w=8;S.tr=o.tr;S.bu=o.bu}if(sc===30)S.cq=o.cq;if(sc===14||sc===16||sc===27)S.kn=[o.kn[0]+1,18,13,20,13]}
  go(sc)}
 function lose(){const f=S.st;S.die=0;S.fs=f;S.ry=[0,0];S.tm=0;go(34)}
@@ -371,8 +375,10 @@ const p0=()=>S.sd??0;let beats=0,turnK=-1,rkP=0,ttT=0,toT=0,hbT=0,cdL=0;
 let dlT=0;function dialog(){const L=lines(S.st),d=$('dlg');d.hidden=!L;if(!L)return;const[who,tx]=L[Math.min(L.length-1,S.dl)];d.className='card p'+who;d.children[0].textContent=who<0?'':name(who);d.children[1].textContent=tx;$('skip').hidden=!S.rt}
 function next(){if(!lines(S.st)||stT<(SCN[S.st]?1:.3)||t-dlT<.25)return;dlT=t;beep(700,.05);send('next',S.dl)}
 let A=false,scoop=0,ph=0,myHit=-9;const held=[];
-function target(){const s=S.st,o=me,c=mate,H=S.h[role];if(s>=40)return target2();
- if((s===2||s===13)&&adj(o,[c.x,c.y],2))return{b:'C',s:'Talk',at:[c.x,c.y],a:'go',up:18};
+function target(){const s=S.st,o=me,c=mate,H=S.h[role];if(RK[s]&&adj(o,RK[s],2))return adj(c,RK[s],3)?{b:'C',s:'Talk to Riko',at:RK[s],a:'go',up:10}:{b:'',s:'Waiting for '+name(1-role)+'...',at:[o.x,o.y],up:18};
+ if(TALK[s]&&adj(o,[c.x,c.y],2))return{b:'C',s:'Talk to '+name(1-role),at:[c.x,c.y],a:'go',up:18};
+ if(s===47&&inGate(o))return{b:'',s:'Waiting for '+name(1-role)+'...',at:[o.x,o.y],up:18};
+ if(s>=40)return target2();
  if(s===4&&adj(o,STONE,2))return{b:'A',s:o.hold===7?(c.hold===7?'Keep holding together!':'Waiting for '+name(1-role)+'...'):'HOLD the heart',at:STONE,hold:7,up:8};
  if(s===6){if(!H){const i=BK.findIndex((b,i)=>adj(o,b)&&!S.h.includes('bucket'+i));if(i>=0)return{b:'A',s:'Pick up bucket',at:BK[i],a:'bucket',i};const p=PUD.find((p,i)=>adj(o,p)&&!S.ba.includes(i));if(p)return{b:'',s:'You need a bucket!',at:p}}else{const i=pickNear(PUD,i=>!S.ba.includes(i));if(i>=0)return mine(role)<4?{b:'B',s:'Scoop water '+mine(role)+'/4',at:PUD[i],a:'bail',i}:{b:'',s:'Yours are done! This is for '+name(1-role),at:PUD[i]}}}
  if(s===8){const i=ROPE.findIndex((r,i)=>adj(o,r)&&c.hold!==i);if(i>=0)return{b:'A',s:o.hold<0?'HOLD the rope':c.hold<0?'Keep holding!':'Both pulling!',at:ROPE[i],hold:i,up:20}}
@@ -402,6 +408,7 @@ let bT=0;function bot(dt){const s=S.st,o=mate,r=1;bT-=dt;o.dir='';if(s===34){if(
  const at=p=>(x,y)=>x===p[0]&&y===p[1],by=(p,d=1)=>(x,y)=>Math.abs(x-p[0])+Math.abs(y-p[1])<=d,close=(L,f)=>L.map((p,i)=>i).filter(f).sort((a,b)=>Math.hypot(L[a][0]-o.x,L[a][1]-o.y)-Math.hypot(L[b][0]-o.x,L[b][1]-o.y))[0];
  if(s===28){o.dir=me.dir;return}
  if(s===32){if(S.wl%2===r){if(o.hold===5&&S.gr[r]<.3)o.hold=-1;else if(S.gr[r]>.85)o.hold=5;if(o.hold===5)o.dir=S.ln>.15?'L':S.ln<-.15?'R':''}else{o.hold=-1;if(me.hold===5&&bT<0&&Math.abs(S.ln)<.45){bT=1.25;apply(r,'nail',Math.random()<.88?1:0)}else if(me.hold!==5)bT=Math.max(bT,.6)}return}
+ if(CALM(s)){if(bT>0||VP.mv)return;bT=.12;o.hold=-1;if(RK[s])to(by(RK[s],2));else if(s===47)to((x,y)=>(x===26||x===27)&&y<=3&&!(x===me.x&&y===me.y));else if(stT>4)to(by([me.x,me.y],2));return}
  if(s>=40){bot2(o,to,by);return}
  if(bT>0||VP.mv)return;bT=.09;
  if(s===4){o.hold=stT>1.5&&to(by(STONE,1))?7:-1}
@@ -429,10 +436,14 @@ const glow=(x,y,r,c)=>{g.fillStyle=c;for(let q=3;q>0;q--){const k=r*q/3;for(let 
 function bar(y,v,a,b){const x=(W/2-50)|0;R(OUT,x-2,y-2,104,11);R('#fbfbf0',x-1,y-1,102,9);R('#f0a088',x,y,100,7);R('#58c878',x+100*a,y,100*(b-a),7);R(OUT,x+v*100-2,y-3,4,13);R('#ffe678',x+v*100-1,y-2,2,11)}
 function kidDraw(o,v,Y0=0){if(S.st===34&&stT>.35&&!Y0){const x=Math.round(v.px)+8,y=Math.round(v.py)+8;g.save();g.translate(x,y);g.rotate(o.r?-1.57:1.57);g.translate(-x,-y);kidDraw(o,v,1);g.restore();return}const X=Math.round(v.px),Y=Math.round(v.py)+Y0,f=v.mv&&(t*7|0)%2?1+(v.n%2):0,im=CH[o.g?1:0][(o.d==='R'?'L':o.d)+f],sh=o.hold>=0&&!calm?Math.round(Math.sin(t*30)*.6):0,H=S.h[o.r];
  R('rgba(30,40,50,.35)',X+2,Y+13,12,3);R('rgba(30,40,50,.35)',X+4,Y+12,8,5);if(o.d==='R'){g.save();g.translate(X+18+sh,Y-12);g.scale(-1,1);g.drawImage(im,0,0);g.restore()}else g.drawImage(im,X-2+sh,Y-12);
- const sw=(o===me&&scoop>.12)||(S.st===20&&S.tn!==o.r&&S.tt>S.lt-.25);if(H.startsWith?.('bucket'))g.drawImage(bucket,X+(o.d==='L'?-6:8),Y+(sw?-6:1));if((H==='axe'&&S.st<18)||S.st===19||S.st===20){g.save();g.translate(X+(o.d==='L'?0:16),Y+4);if(o.d==='L')g.scale(-1,1);if(sw)g.rotate(1);g.drawImage(axe,-3,-9);g.restore()}if(H==='plank')g.drawImage(plank,X,Y+2);
+ const sw=(o===me&&scoop>.12)||(S.st===20&&S.tn!==o.r&&S.tt>S.lt-.25);if(H.startsWith?.('bucket'))g.drawImage(bucket,X+(o.d==='L'?-6:8),Y+(sw?-6:1));if((H==='axe'&&vs(S.st)<18)||S.st===19||S.st===20){g.save();g.translate(X+(o.d==='L'?0:16),Y+4);if(o.d==='L')g.scale(-1,1);if(sw)g.rotate(1);g.drawImage(axe,-3,-9);g.restore()}if(H==='plank')g.drawImage(plank,X,Y+2);if(S.st===47&&o.r===S.lw)g.drawImage(lantern,X+(o.d==='L'?-6:9),Y+1);
  if(S.st===17&&S.en[o.r]<=0){R('#a6dcf8',X+15,Y-8+(t*3%3|0),2,3);R('#a6dcf8',X-1,Y-5+(t*4%3|0),2,3)}}
-function draw(){const dead=S.st===34,s=dead?S.fs:S.st;if(on&&s>=40)return draw2(s,dead);const M=on?place_(s):0,[WW,WH]=SZ[M];let v=on?VM:{px:190,py:130};if(s===28)v={px:VM.px*.5+VP.px*.5,py:VM.py};if(s===32)v={px:296,py:160};if(s===30&&W>WW)v={px:104,py:80};
- camX=W>WW?(WW-W)/2|0:Math.round(Math.max(0,Math.min(WW-W,v.px+8-W/2)));camY=H>WH+40?(WH-H)/2|0:Math.round(Math.max(M===2?-30:0,Math.min(WH-H,v.py+8-H/2+(H<200?6:20)-(s===20||s===8?16:0)+(on&&lines(s)&&H<200?16:0))));
+// the way into the dark forest, at the north edge of the island
+function gate(img){for(let j=0;j<20;j++)for(let i=0;i<30;i+=2){const y=66+j*3,x=432-j*j*.16-15+i;if((i*7+j*5)%11<8)R((i+j)%3?'#d8b984':'#c79a68',x,y,2,3)}
+ for(let j=0;j<72;j++){const w=17+(j<26?0:(j-26)*.03)+(j%5<2?1:0);R(j<34?'#0a0c1e':j<46?'#101530':j<58?'#1a2444':'#2a3a56',432-w,j,w*2,1)}
+ for(const x of[24,28])img(63,tree,x*16-1,27);img(20,tree,24.6*16,-14);img(20,tree,27.4*16,-14)}
+function draw(){const dead=S.st===34,s=vs(dead?S.fs:S.st),nt=s===31.7;if(on&&s>=40)return draw2(s,dead);const M=on?place_(s):0,[WW,WH]=SZ[M];let v=on?VM:{px:190,py:130};if(s===28)v={px:VM.px*.5+VP.px*.5,py:VM.py};if(s===32)v={px:296,py:160};if(s===30&&W>WW)v={px:104,py:80};
+ camX=W>WW?(WW-W)/2|0:Math.round(Math.max(0,Math.min(WW-W,v.px+8-W/2)));camY=H>WH+40?(WH-H)/2|0:Math.round(Math.max(M===2?-30:0,Math.min(WH-H,v.py+8-H/2+(H<200?6:20)-(s===20||s===8?16:0)+(on&&lines(S.st)&&H<200?16:0))));
  const sk=shake>0&&!calm?Math.round(Math.sin(t*70)*3*shake):0;g.setTransform(1,0,0,1,0,0);R(M===0?'#2f5c9c':M===1?'#3f86cc':'#141428',0,0,W,H);g.translate(-camX+sk,-camY);
  const Q=[],add=(b,f)=>Q.push([b,f]),img=(b,i,x,y)=>add(b,()=>g.drawImage(i,x|0,y|0)),kids=()=>{if(on)for(const[o,vv]of[[me,VM],[mate,VP]])add(vv.py+16.2-(o===me?0:.1),()=>{kidDraw(o,vv);if(M===1&&tall.has(kk(Math.round(vv.px/16),Math.round(vv.py/16)))){const x=Math.round(vv.px/16)*16,y=Math.round(vv.py/16)*16;g.drawImage(tuft,0,7,16,9,x,y+7,16,9)}if(s>=5&&s<10&&o.r===0)g.drawImage(heart,vv.px+2|0,(vv.py-34+Math.sin(t*3))|0)})};
  let storm=0;
@@ -443,7 +454,7 @@ function draw(){const dead=S.st===34,s=dead?S.fs:S.st;if(on&&s>=40)return draw2(
   img(126,cabin,76,76);if(!(S.rip&&s>8))img(143,masts[s===8||(s===7&&line>0)?1+(calm?0:(t*8|0)%4):0],140,44);else img(143,post,202,130);[[79,128],[79,146],[79,166]].forEach(([x,y],i)=>{if(i<S.cr)img(y+18,crate,x,y)});img(203,barrel,80,177);img(146,lantern,208,122);
   ROPE.forEach(([x,y],i)=>{const px=x*16+4,py=i?y*16+11:y*16-9;img(i?205:90,post,px-2,py-3);if(s===8)add(i?206:91,()=>{const h=[me,mate].some(o=>o.hold===i),ex=i?248:152;g.fillStyle=h?'#fff0b0':'#f0dca0';for(let q=0;q<=40;q++){const k=q/40;g.fillRect((px+4+(ex-px-4)*k)|0,(py+(62-py)*k+(h?0:Math.sin(k*3.14)*(10+Math.sin(t*9)*4)))|0,1,2)}})});
   if(s===4||s===3)add(140,()=>g.drawImage(heart,STONE[0]*16+2,STONE[1]*16+2+Math.round(Math.sin(t*3))));}
- if(M===1){g.drawImage(isle,0,0);for(const k of tall)img((k/40|0)*16+15,tuft,k%40*16,(k/40|0)*16);for(const[x,y]of fixed)img(y*16+31,tree,x*16-1,y*16-5);for(const[x,y]of ROCKS)img(y*16+15,rock,x*16-2,y*16-1);
+ if(M===1){g.drawImage(isle,0,0);for(const k of tall)img((k/40|0)*16+15,tuft,k%40*16,(k/40|0)*16);for(const[x,y]of fixed)if(!(nt&&y===2&&(x===25||x===27)))img(y*16+31,tree,x*16-1,y*16-5);if(nt)gate(img);for(const[x,y]of ROCKS)img(y*16+15,rock,x*16-2,y*16-1);
   BU.forEach(([x,y],i)=>img(y*16+14,bushes[S.bu[i]?1:0],x*16-2,y*16-2));TR.forEach(([x,y],i)=>{if(S.tr[i]!==trS[i]){trS[i]=S.tr[i];trT[i]=.3}if(S.tr[i]<3)img(y*16+15,sap,x*16-3+(trT[i]>0?Math.sin(t*50)*2:0),y*16-11);else img(y*16+13,stS,x*16+1,y*16+4)});
   AX.forEach(([x,y],i)=>{if(i===0)img(y*16+1,stS,x*16+1,y*16+4);if(S.ax[i]&&s<16)add(y*16+17,()=>{g.drawImage(axe,x*16+2,y*16-7+(i?6:0));const a=t%1.4;if(a<.5){R('#fffbd0',x*16+7,y*16-3,5,1);R('#fffbd0',x*16+9,y*16-5,1,5)}})});
   const bx=BT[0]*16,by=BT[1]*16;if(s<22){const f=s===21?Math.min(1,stT/5):0,w=s===20&&S.tt>S.lt-.2&&!calm?Math.sin(t*60)*1.5:0;add(by+31,()=>{g.save();g.translate(bx+16,by+30);if(f>.5)g.rotate((f-.5)*.5);g.drawImage(big,-34+w,-72);g.restore();if(s>=20&&S.ht)R('#f8e2b0',bx+8,by+20,Math.min(16,S.ht*1.4),3)})}else{img(by+31,stB,bx-1,by+12);if(s<27)add(by+48,()=>g.drawImage(log,bx-1,by+36))}
@@ -451,20 +462,22 @@ function draw(){const dead=S.st===34,s=dead?S.fs:S.st;if(on&&s>=40)return draw2(
   if(s===19)for(const[x,y]of SP){g.strokeStyle=(t*3|0)%2?'#fff6b0':'#f0b84c';add(1,()=>g.strokeRect(x*16+1.5,y*16+1.5,13,13))}
   const hs=s===32?S.wl:s>=29?3:s===28?0:-1;if(hs>=0)img(s===32?170:190,houses[Math.min(3,hs)],250,100);if(s===28){add(1,()=>{g.strokeStyle=(t*3|0)%2?'#fff6b0':'#f0b84c';g.setLineDash([3,2]);g.fillStyle='rgba(255,240,150,.28)';g.fillRect(17*16,12*16+1,64,14);g.strokeRect(17*16+.5,12*16+1.5,63,13);g.setLineDash([])});add(999,()=>{const X=19*16,Y=12*16-13+(calm?0:Math.round(Math.sin(t*5)*2));for(let i=0;i<8;i++){R(OUT,X-9+i,Y+i-1,18-i*2,3)}for(let i=0;i<7;i++)R('#ffe36b',X-7+i,Y+i,14-i*2,1)});const y=(VM.py+VP.py)/2,x=(VM.px+VP.px)/2;add(y+17,()=>g.drawImage(log,(x-9)|0,(y+(lgT>.4?5:0)+(S.pg>0&&!calm?Math.sin(t*40)*S.pg*2:0))|0))}
   if(s===32&&S.wl<3){const up=pl(S.wl%2).hold===5,l=up?S.ln*1.3:Math.min(1,.5+Math.sin(t*2)*.1);add(189,()=>{for(let j=0;j<30;j++){const q=30-j;R(j%6===5?'#8a5644':j%6===0?'#eab882':'#d49a66',262+l*q*.7,158+j,84,1)}for(let i=0;i<S.nl;i++)R('#eef2fa',268+i*14,166,3,3)})}
-  if(s===14&&line>=3||s===16||s===18||(s===22&&line>=3)||s===24||s===25||s===26||(s===31&&S.sh===1)){const p=s===14?[Math.round((me.x+mate.x)/2),Math.min(me.y,mate.y)-2]:s===22||s===24||s===25||s===26?(s===22?[27,14]:S.rk):s===31?[21,13]:[me.x+(me.x>30?-1:1),me.y-1];add(p[1]*16+15,()=>g.drawImage(coon[t*2&1],p[0]*16-5,p[1]*16-6))}
+  if(s===14&&line>=3||s===18||RK[S.st]||S.st===40||S.st===47||(s===22&&line>=3)||s===24||s===25||s===26||(s===31&&S.sh===1)){const p=s===18?RK[36]:RK[S.st]||nt?RK[S.st]||RK[46]:s===14?[Math.round((me.x+mate.x)/2),Math.min(me.y,mate.y)-2]:s===22||s===24||s===25||s===26?(s===22?[27,14]:S.rk):s===31?[21,13]:[me.x+(me.x>30?-1:1),me.y-1];add(p[1]*16+15,()=>g.drawImage(coon[t*2&1],p[0]*16-5,p[1]*16-6))}
   if(s===23){add(1,()=>{const n=[me,mate].filter(o=>Math.abs(o.x-S.rk[0])+Math.abs(o.y-S.rk[1])<=2).length,X=Math.round(RV.px)+8,Y=Math.round(RV.py)+8;g.fillStyle=n===2?'#ffe36b':n===1?'#ffffff':'rgba(255,255,255,.55)';for(let i=0;i<=40;i+=n===2?1:3)for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]])g.fillRect(X+a*i-1,Y+b*(40-i)-1,2,2)});const q=S.rk;const o={x:q[0],y:q[1]};add(RV.py+15,()=>{R('rgba(30,40,50,.3)',RV.px-2,RV.py+12,18,4);g.drawImage(coon[t*10&1],RV.px-5|0,RV.py-6|0);g.drawImage(plank,RV.px|0,RV.py-12|0)})}}
  if(M===2){g.drawImage(room,0,0);if(S.wa>0){g.globalAlpha=Math.min(.7,S.wa/110);R('#4f92d0',10,49,204,102);g.globalAlpha=1;for(let i=0;i<S.wa/5;i++)R('#a6dcf8',12+(i*47+t*6)%196,52+(i*31)%96,6,1)}
   const op=S.dr>.75||(S.dr>.4&&(t*8|0)%2);img(49,doors[op?1:0],88+(S.dr>.4&&!calm?Math.sin(t*40)*1.5:0),16);img(51,fire[calm?0:(t*7|0)%3],24,16);add(63,()=>{for(let i=0;i<3;i++)g.drawImage(plank,176,54-i*4)});
   for(const[x,y]of S.lk){img(2,puddle,x*16,y*16);add(y*16+20,()=>{for(let i=0;i<3;i++){const q=(t*1.6+i/3)%1;R('#a6dcf8',x*16+7,y*16+8-(1-q)*46,1,4)}})}if(S.sh===1)add(150,()=>g.drawImage(coon[t*3&1],150,122))}
  if(s===30&&S.nw%2&&!dead){const a=S.dj?(S.tn===role?VM:VP):null,X=a?Math.round(a.px)+8:104,Y=(a?Math.round(a.py)-30:22)+(calm?0:Math.round(Math.sin(t*9)*2));add(999,()=>{for(let i=0;i<8;i++)R(OUT,X-9+i,Y+i-1,18-i*2,3);for(let i=0;i<7;i++)R('#ffe36b',X-7+i,Y+i,14-i*2,1)})}
+ {const k=RK[S.st],o=k?[k[0]*16+7,k[1]*16-8]:TALK[S.st]&&S.st!==13&&!adj(me,[mate.x,mate.y],2)?[VP.px+8,VP.py-26]:0;if(on&&o&&!dead)add(998,()=>{const X=Math.round(o[0]),Y=Math.round(o[1])-14+(calm?0:Math.round(Math.sin(t*6)*2));R(OUT,X-4,Y-1,8,14);R('#ffe36b',X-2,Y+1,4,6);R('#ffe36b',X-2,Y+9,4,2)})}
  kids();Q.sort((a,b)=>a[0]-b[0]).forEach(q=>q[1]());
  // light
- const tint=M===0?(storm?'#9aa8d6':'#b0b8ea'):M===2?'#c4b0c8':s>=29&&s<31?'#8494c4':s===32?'#b4aed0':s===28||s===27?'#ddbcc0':s>=22&&s<27?'#fbe0c4':s>=31?'#ffd8bc':'';
+ const tint=nt?'#6470b8':M===0?(storm?'#9aa8d6':'#b0b8ea'):M===2?'#c4b0c8':s>=29&&s<31?'#8494c4':s===32?'#b4aed0':s===28||s===27?'#ddbcc0':s>=22&&s<27?'#fbe0c4':s>=31?'#ffd8bc':'';
  if(tint){g.globalCompositeOperation='multiply';R(tint,camX-10,camY-10,W+20,H+20);g.globalCompositeOperation='source-over'}
  g.globalCompositeOperation='lighter';if(M===0){glow(214,132,46+(calm?0:Math.sin(t*5)|0),'rgba(70,42,12,.5)');glow(114,115,26,'rgba(60,36,8,.5)');if(s===3||s===4)glow(296,136,24+Math.round(Math.sin(t*3)*3+(s===4?S.pg*46:0)),'rgba(80,20,40,.6)')}if(M===2)glow(40,44,44+(calm?0:Math.sin(t*7)*2|0),'rgba(80,44,12,.45)');
+ if(nt){const f=calm?0:Math.sin(t*5)*2|0;glow(275,166,20+f,'rgba(90,60,16,.55)');glow(336,166,20+f,'rgba(90,60,16,.55)');if(t%2.4<.7)glow(432,30,18,'rgba(110,150,90,.8)');const L=S.st===47?(S.lw===role?VM:VP):S.st===46||S.st===40?{px:RK[46][0]*16,py:RK[46][1]*16}:0;if(L)glow(L.px+8|0,L.py+6|0,40+f,'rgba(90,56,14,.5)');for(let i=0;i<12;i++){const b=Math.sin(t*2+i*1.9);if(b>.2)R('rgba(225,255,140,'+b+')',(i*83+Math.sin(t*.6+i)*18)%460+90,(i*57+Math.cos(t*.7+i)*12)%280+50,2,2)}}
  if(s===31&&line>=3&&(t%1.6<.4))glow(27*16,7*16,14,'rgba(120,110,50,.7)');
  g.globalCompositeOperation='source-over';if(s===13&&on){const d=Math.hypot(me.x-mate.x,me.y-mate.y),w=Math.max(0,1-d/34);g.globalAlpha=.4+.6*Math.abs(Math.sin(t*(2+w*8)));g.drawImage(half[role],VM.px+2|0,VM.py-24|0);g.globalAlpha=1}
- g.setTransform(1,0,0,1,0,0);const rain=M===0?storm*110:s===28?50:s===32?90:s===29?130:s===17&&S.tm<15?40:0;for(let i=0;i<rain;i++){const q=i*97.3,x=((q*3.1-t*90)%W+W)%W,y=(q*1.7+t*330)%H;R(i%3?'rgba(170,205,240,.5)':'rgba(225,240,255,.7)',x,y,1,5)}
+ g.setTransform(1,0,0,1,0,0);const rain=M===0?storm*110:s===28?50:s===32?90:s===29?130:0;for(let i=0;i<rain;i++){const q=i*97.3,x=((q*3.1-t*90)%W+W)%W,y=(q*1.7+t*330)%H;R(i%3?'rgba(170,205,240,.5)':'rgba(225,240,255,.7)',x,y,1,5)}
  if(s===20){const y=H-22,x=(W/2-50)|0;R(OUT,x-2,y-2,104,9);R('#fbfbf0',x,y,100,5);R(S.tn===role?'#58c878':'#8a9ab0',x,y,100*Math.max(0,Math.min(1,S.tt/3.2)),5)}
  if(s===32&&S.wl%2!==role)bar(H-20,(Math.sin(ph)+1)/2,.5-WZ[wi()],.5+WZ[wi()]);if(s===30&&S.nw%2&&S.dj&&!dead){const x=(W/2-60)|0,y=H-20,m=S.tn===role;R(OUT,x-2,y-14,124,24);R('#fff',x,y-12,120,7);R('#e8455f',x,y-12,120*S.dr,7);R('#fff',x,y-2,120,10);R(m?'#58c878':'#8a9ab0',x,y-2,120*S.pg,10)}
  const grip=s===32&&S.wl%2===role;if(grip){const y=H-20,x=(W/2-50)|0;R(OUT,x-2,y-2,104,10);R('#fff',x,y,100,6);R(S.gr[role]<.3?'#e8455f':'#58c878',x,y,100*S.gr[role],6)}
@@ -498,7 +511,7 @@ function forest(seed){if(FM?.seed===seed)return FM;let z=seed*7919+13;const rn=(
 const lampS=on=>bake(18,34,({r,e})=>{r(7,14,4,16,'#6a6480');r(7,14,1,16,'#8f8aa6');r(4,28,10,4,'#575070');r(3,3,12,12,'#4a4462');r(5,5,8,8,on?'#ffd96b':'#2a2640');if(on){r(7,6,4,6,'#fff6c8')}else e(9,9,2,2,['#3a3452','#3a3452','#454064']);r(5,1,8,2,'#6a6480')},OUT),lampI=[lampS(0),lampS(1)];
 const thorn=bake(16,14,({p,r})=>{for(const[x,y]of[[2,10],[4,7],[7,9],[9,5],[12,8],[13,11],[6,12],[10,12]]){r(x,y,2,2,'#7a3f6c');p(x,y-1,'#b06a9c');p(x+2,y,'#e79acb');p(x-1,y+1,'#5a2c52')}},OUT);
 const lampOn=[lantern];
-function rules2(dt){if(S.st!==41)return;const F=forest(S.sk),H=pl(S.lw),O=pl(1-S.lw),L=F.lamps[S.lp];
+function rules2(dt){if(S.st===47&&inGate(me)&&inGate(mate))return nxt();if(S.st!==41)return;const F=forest(S.sk),H=pl(S.lw),O=pl(1-S.lw),L=F.lamps[S.lp];
  const far=Math.hypot(H.x-O.x,H.y-O.y)>3.7;S.dk=Math.max(0,Math.min(1,S.dk+(far?dt/2.4:-dt/1)));
  if(S.dk>=1){S.dk=0;const n=1-S.lw,q=[me.x,me.y,mate.x,mate.y],P=role===0?q:[q[2],q[3],q[0],q[1]];P[n*2]=H.x;P[n*2+1]=H.y;S.kn=[S.kn[0]+1,...P];return bad('The shadows grabbed '+name(n)+'! Stay in the light!')}
  for(const r of[0,1]){const i=F.thorns.findIndex((c,i)=>!S.tz.includes(i)&&c[0]===pl(r).x&&c[1]===pl(r).y);if(i>=0){S.tz=[...S.tz,i];S.tm=Math.max(.1,S.tm-6);toast('Ouch! '+name(r)+' stepped on thorns. 6 seconds of oil lost!')}}
@@ -518,7 +531,6 @@ function draw2(s,dead){const F=forest(S.sk||1),[WW,WH]=SZ[3],v=VM;camX=W>WW?(WW-
  F.lamps.forEach(([x,y],i)=>add(y*16+15,()=>g.drawImage(lampI[i<S.lp?1:0],x*16-1,y*16-17)));
  if(mine||lit)F.thorns.forEach(([x,y],i)=>{if(!S.tz.includes(i))add(1,()=>g.drawImage(thorn,x*16,y*16+1))});
  for(const[o,q]of[[me,VM],[mate,VP]])add(q.py+16.2-(o===me?0:.1),()=>{kidDraw(o,q);if(o.r===S.lw&&!dead)g.drawImage(lantern,(q.px+(o.d==='L'?-6:9))|0,(q.py+1)|0)});
- if(s===40&&S.dl===3)add(VM.py+40,()=>g.drawImage(coon[t*2&1],VM.px+30|0,VM.py-6|0));
  Q.sort((a,b)=>a[0]-b[0]).forEach(q=>q[1]());g.globalCompositeOperation='multiply';R(lit?'#8f94d8':'#6f78bc',camX-10,camY-10,W+20,H+20);g.globalCompositeOperation='source-over';
  // the dark, with a round hole for every light
  if(!mask||mask.width!==W||mask.height!==H){mask=document.createElement('canvas');mask.width=W;mask.height=H}const m=mask.getContext('2d');m.setTransform(1,0,0,1,0,0);m.globalCompositeOperation='source-over';m.clearRect(0,0,W,H);m.fillStyle=lit?'rgba(8,9,30,.35)':'rgba(6,7,24,.965)';m.fillRect(0,0,W,H);m.globalCompositeOperation='destination-out';
@@ -533,11 +545,12 @@ function draw2(s,dead){const F=forest(S.sk||1),[WW,WH]=SZ[3],v=VM;camX=W>WW?(WW-
  g.setTransform(1,0,0,1,0,0);
  if(S.dk>.05&&!dead){g.fillStyle='rgba(120,0,40,'+S.dk*.45+')';g.fillRect(0,0,W,H)}
  if(S.hp===1&&S.tm>0)for(let i=0;i<6;i++){g.fillStyle='rgba(200,16,48,'+(calm?.3:.26+.16*Math.sin(t*6.6))*(1-i/6)+')';g.fillRect(i*2,i*2,W-i*4,2);g.fillRect(i*2,H-2-i*2,W-i*4,2);g.fillRect(i*2,i*2,2,H-i*4);g.fillRect(W-2-i*2,i*2,2,H-i*4)}
+ if(s===41&&stT<1.4)R('rgba(4,5,16,'+Math.min(1,1.6-stT*1.15)+')',0,0,W,H);
  if(dead){const k=Math.min(1,stT/2),sep=stT>1?Math.min(60,(stT-1)*40):0,Y=(H/2-44)|0;R('rgba(50,0,18,'+.82*k+')',0,0,W,H);if(stT<2.6){g.drawImage(half[0],0,0,12,11,(W/2-36-sep*.5)|0,Y+(sep*.9|0),72,66);g.drawImage(half[1],0,0,12,11,(W/2-36+sep*.5)|0,Y+(sep*.6|0),72,66)}}
  $('flash').style.opacity=0}
 
 // ---- loop
-const OBJ={41:obj2,2:()=>'Find '+name(1-role)+' and talk',4:()=>me.hold===7&&mate.hold===7?'Keep holding together!':me.hold===7?name(1-role)+' must hold the heart too':'Both hold the glowing heart',6:()=>'Water: you '+mine(role)+'/4  '+name(1-role)+' '+mine(1-role)+'/4',8:()=>me.hold>=0&&mate.hold>=0?'HOLD ON TOGETHER!':me.hold>=0?name(1-role)+' must hold the other rope!':mate.hold>=0?name(1-role)+' is holding. Grab the other rope!':'Both hold a rope at the same time!',
+const TO=()=>'Find '+name(1-role)+' and talk',OBJ={41:obj2,35:TO,37:TO,38:TO,44:TO,36:()=>'Go to Riko together',46:()=>'Follow the path to the dark forest',47:()=>'Walk into the forest together',2:()=>'Find '+name(1-role)+' and talk',4:()=>me.hold===7&&mate.hold===7?'Keep holding together!':me.hold===7?name(1-role)+' must hold the heart too':'Both hold the glowing heart',6:()=>'Water: you '+mine(role)+'/4  '+name(1-role)+' '+mine(1-role)+'/4',8:()=>me.hold>=0&&mate.hold>=0?'HOLD ON TOGETHER!':me.hold>=0?name(1-role)+' must hold the other rope!':mate.hold>=0?name(1-role)+' is holding. Grab the other rope!':'Both hold a rope at the same time!',
 13:()=>{const d=Math.hypot(me.x-mate.x,me.y-mate.y);return'Follow the stone to '+name(1-role)+': '+(d>24?'cold':d>14?'getting warmer':d>7?'warm!':'very hot!')},15:()=>S.h[role]?'You have an axe. Help '+name(1-role)+' find the other one':'Find an axe: north-west or south-east',17:()=>'Wood '+Math.min(8,S.w)+'/8   Berries '+S.be+'/5',19:()=>'Stand on opposite sides of the golden tree',20:()=>'Hit one by one! '+S.ht+'/10',21:()=>"IT'S FALLING! BOTH RUN "+(S.fd==='U'?'UP!':'DOWN!'),23:()=>{const n=o=>Math.abs(o.x-S.rk[0])+Math.abs(o.y-S.rk[1])<=2,a=n(me),b=n(mate);return(a&&b?'BOTH CLOSE! STAY ON HIM!':a?name(1-role)+', get close too!':b?'Hurry to '+name(1-role)+' and Riko!':'Both get close to Riko!')+'  '+(S.rc||0)+'/2'},25:()=>'Decide together',28:()=>S.pg>.15?'SAME direction!':'Put the beam on the marked spot',32:()=>'Wall '+Math.min(3,S.wl+1)+'/3   Nails '+S.nl+'/'+WN[wi()],30:()=>S.nw%2?(!S.dj?'BOTH TO THE DOOR!':(S.tn===role?'YOU HOLD!':name(1-role)+' HOLDS!')+'  '+S.dn+'/'+DN[wv()]):'Leaks: you '+S.pc[role]+'/'+LQ[wv()]+'  '+name(1-role)+' '+S.pc[1-role]+'/'+LQ[wv()]};
 let prev=0;function loop(n){const dt=Math.min(.05,(n-prev)/1000||0);prev=n;t+=dt;shake=Math.max(0,shake-dt);trT.forEach((v,i)=>trT[i]=v-dt);
  if(on){stT+=dt;scoop-=dt;ph+=dt*WS[wi()];const s=S.st,free=!lines(s)&&s!==10&&live(s)&&!(S.cd>0),lock=s===20||s===25||s===32||s===28;if((ttT-=dt)<0)$('title').hidden=true;if((toT-=dt)<0||s===34)$('toast').hidden=true;
@@ -556,8 +569,8 @@ let prev=0;function loop(n){const dt=Math.min(.05,(n-prev)/1000||0);prev=n;t+=dt
   const fr=!lines(S.st)&&S.st!==10&&live(S.st);$('stick').hidden=$('btns').hidden=!fr||S.st===25;$('choice').hidden=S.st!==25;if(S.st===25)['c1','c0'].forEach((c,i)=>{const v=1-i;$(c).className='go '+(S.ch[role]===v?'':'c');$(c).textContent=(v?'Share our wood':'Take it all back')+(S.ch[1-role]===v?' ('+name(1-role)+')':'')});
   const h2=$('hint');if(T&&fr){const k=T.b+T.s+(T.dim?1:0);if(h2.dataset.k!==k){h2.dataset.k=k;h2.replaceChildren();if(T.b&&!T.dim){const e=document.createElement('kbd');e.textContent=T.b;h2.append(e)}h2.append(T.s)}const own=T.at[0]===me.x&&T.at[1]===me.y;put(h2,own?VM.px+8:T.at[0]*16+8,(own?VM.py:T.at[1]*16)-(own||(T.up||0)>=18?30:T.up||4))}else h2.hidden=true;
   [[me,VM],[mate,VP]].forEach(([o,q],i)=>{const e=emS[i],el=$('e'+i);if(o.en!==e.n){e.n=o.en;e.t=o.em?2.6:0;el.textContent=o.em;if(e.t&&i)beep(660,.15,'triangle',.08,990)}e.t-=dt;if(e.t>0&&S.st!==33&&S.st!==13)put(el,q.px+8,q.py-30);else el.hidden=true});
-  [[me,VM],[mate,VP]].forEach(([o,q],i)=>{const el=$('n'+i),show=(S.st<33||S.st>=40)&&S.st!==43&&S.st!==10&&!(S.st===41&&i===1&&S.lw===role&&Math.hypot(o.x-me.x,o.y-me.y)>5)&&!(i===1&&S.st===13&&Math.hypot(o.x-me.x,o.y-me.y)>9),nm=name(o.r);if(el.textContent!==nm)el.textContent=nm;el.hidden=!show;if(show){const[a,b]=scr(q.px+8,q.py-12-(o.r===0?2:0));el.style.transform=`translate(${Math.round(a)}px,${Math.round(b)}px) translate(-50%,-100%)`;el.className='nm'+(o.r?' p1':'')}});
-  const f=$('far'),tx=S.st===23?[RV.px+8,RV.py,'Riko']:[VP.px+8,VP.py,name(1-role)],[a,b]=scr(tx[0],tx[1]);if(fr&&S.st!==13&&(a<0||a>VW||b<0||b>VH)){f.textContent=(a<0?'\u2190 ':a>VW?'\u2192 ':b<0?'\u2191 ':'\u2193 ')+tx[2];put(f,tx[0],tx[1]);const y=parseFloat(f.style.top);f.style.top=Math.min(y,a<0||a>VW?VH-(VH<480?178:218):VH-10)+'px'}else f.hidden=true}
+  [[me,VM],[mate,VP]].forEach(([o,q],i)=>{const el=$('n'+i),show=(S.st<33||S.st>=35)&&S.st!==43&&S.st!==10&&!(S.st===41&&i===1&&S.lw===role&&Math.hypot(o.x-me.x,o.y-me.y)>5)&&!(i===1&&S.st===13&&Math.hypot(o.x-me.x,o.y-me.y)>9),nm=name(o.r);if(el.textContent!==nm)el.textContent=nm;el.hidden=!show;if(show){const[a,b]=scr(q.px+8,q.py-12-(o.r===0?2:0));el.style.transform=`translate(${Math.round(a)}px,${Math.round(b)}px) translate(-50%,-100%)`;el.className='nm'+(o.r?' p1':'')}});
+  const f=$('far'),tx=S.st===23?[RV.px+8,RV.py,'Riko']:RK[S.st]?[RK[S.st][0]*16+8,RK[S.st][1]*16,S.st===46?'Forest':'Riko']:S.st===47?[432,48,'Forest']:[VP.px+8,VP.py,name(1-role)],[a,b]=scr(tx[0],tx[1]);if(fr&&S.st!==13&&(a<0||a>VW||b<0||b>VH)){f.textContent=(a<0?'\u2190 ':a>VW?'\u2192 ':b<0?'\u2191 ':'\u2193 ')+tx[2];put(f,tx[0],tx[1]);const y=parseFloat(f.style.top);f.style.top=Math.min(y,a<0||a>VW?VH-(VH<480?178:218):VH-10)+'px'}else f.hidden=true}
  draw();requestAnimationFrame(loop)}
 const p28=()=>p0();let mateS=null;
 // ---- iPhone: one swipe scrolls the page, which makes the browser hide its bar
@@ -607,7 +620,7 @@ const showG=()=>['gb','gg'].forEach((id,i)=>{$(id).setAttribute('aria-pressed',i
 const note=s=>$('note').textContent=s;
 function begin(){on=true;$('lobby').hidden=true;$('hud').hidden=false;document.activeElement?.blur?.()}
 function setup(r){role=r;S=blank();seen=0;seenB=0;seenN=0;me=fresh(r);me.nm=$('nm').value.trim().slice(0,10)||DEF[r];me.g=pickG;mate=fresh(1-r);if(solo)mate.g=1-pickG;VM=view(me);VP=view(mate);last=''}
-function startAt(){const s=window.__scene||(ep===2?40:1);if(s>=40){S.sk=1+(Math.random()*9e5|0);S.lw=Math.random()*2|0;try{S.sh=+(localStorage.getItem('th-sh')??1)}catch{S.sh=1}return go(s)}if(s>12&&s<27){const p=[[18,13],[20,13]];me.x=p[0][0];me.y=p[0][1];VM=view(me);S.kn=[1,...p[0],...p[1]]}if(s>=16)S.w=S.cr;if(s===16)S.h=['axe','axe'];if(s>16)S.w=8;if(s>=30)S.sh=1;go(s)}
+function startAt(){const s=window.__scene||(ep===2?44:1);if(s>=40){night();S.sk=1+(Math.random()*9e5|0);S.lw=Math.random()*2|0;try{S.sh=+(localStorage.getItem('th-sh')??1)}catch{S.sh=1}return go(s)}if(s>12&&s<27){const p=[[18,13],[20,13]];me.x=p[0][0];me.y=p[0][1];VM=view(me);S.kn=[1,...p[0],...p[1]]}if(s>=16)S.w=S.cr;if(s===16)S.h=['axe','axe'];if(s>16)S.w=8;if(s>=30)S.sh=1;go(s)}
 $('solo').onclick=()=>{wake();solo=true;setup(0);begin();startAt()};
 const ready=(async()=>{try{room_=await window.claude?.use?.('room')||null}catch{room_=null}return room_})();
 async function open(r,code){wake();note('Connecting...');$('mk').disabled=$('jn').disabled=true;
